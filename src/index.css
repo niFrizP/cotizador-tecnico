@@ -151,6 +151,7 @@ html, body { overscroll-behavior-y: none; }
 }
 .topbar-btn:active { background: #1a1a1a; }
 .topbar-avatar {
+  flex-shrink: 0; margin-right: 4px;
   width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #000; font-size: 12.5px; font-weight: 700;
   display: flex; align-items: center; justify-content: center; letter-spacing: -.3px;
   box-shadow: 0 0 0 2px #000, 0 0 0 3.5px rgba(255,255,255,.35);
@@ -210,6 +211,8 @@ html, body { overscroll-behavior-y: none; }
   background: transparent; color: #535353; font-size: 12px; font-weight: 600;
 }
 .sheet-tile:active, .sheet-tile[aria-current="page"] { background: #f2f2f2; color: #000; }
+.sheet-account { display: flex; align-items: center; gap: 12px; padding: 6px 12px 10px; }
+.sheet-account .topbar-avatar { width: 40px; height: 40px; font-size: 14px; box-shadow: none; background: #000; color: #fff; }
 .sheet-divider { height: 1px; background: #eee; margin: 6px 4px; }
 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }

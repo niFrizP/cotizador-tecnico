@@ -112,16 +112,8 @@ export default function AppShell({
               <div className="topbar-sub">{userName}</div>
             </div>
           </div>
-          <button
-            type="button"
-            className="topbar-btn"
-            onClick={() => setMoreOpen(true)}
-            aria-label={`Cuenta de ${userName}`}
-            aria-haspopup="dialog"
-            title={userName}
-          >
-            <span className="topbar-avatar" aria-hidden="true">{initialsOf(userName)}</span>
-          </button>
+          {/* Solo muestra quién tiene la sesión abierta; las opciones están en el menú ☰. */}
+          <span className="topbar-avatar" title={userName} aria-label={`Sesión de ${userName}`} role="img">{initialsOf(userName)}</span>
         </header>
 
         <main className="app-main">{children}</main>
@@ -155,7 +147,17 @@ export default function AppShell({
           </nav>
         )}
 
-        <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title={userName}>
+        <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title="Menú">
+          <div className="sheet-account">
+            <span className="topbar-avatar" aria-hidden="true">{initialsOf(userName)}</span>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 15, fontWeight: 700, color: "#000", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{userName}</div>
+              <div style={{ fontSize: 12, color: "#535353", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                {[profile.fullName ? profile.email : null, businessName, isAdmin ? "Admin" : null].filter(Boolean).join(" · ")}
+              </div>
+            </div>
+          </div>
+          <div className="sheet-divider" />
           {isAdmin && <SheetItem icon={ShieldCheck} current={active === "admin"} onClick={() => go("admin")}>Usuarios</SheetItem>}
           {orgs.length > 1 && (
             <SheetItem icon={Building2} onClick={() => { setMoreOpen(false); setOrgSheetOpen(true); }}>Cambiar de negocio</SheetItem>
