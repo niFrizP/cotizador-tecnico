@@ -69,7 +69,9 @@ src/
   lib/supabase.js            acceso a datos
   utils/
     format.js                fechas (hora local), montos, escapeHtml, safeUrl
-    pdf.js                   genera el PDF (HTML escapado + impresion)
+    pdfDoc.js                plantilla del PDF (pdfmake, sin DOM: sirve tambien en Node)
+    pdf.js                   genera el PDF en el navegador y lo descarga / comparte
+  assets/fonts/              fuente Barlow para el PDF (licencia OFL)
     quoteFactory.js          cotizacion / item vacios
     drafts.js                borradores locales por usuario
     image.js                 reduce el logo antes de guardarlo
