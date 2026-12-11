@@ -112,6 +112,16 @@ No hay herramientas para borrar.
 
 En ambos casos se abre `/oauth/consent`: inicias sesion en el cotizador y pulsas *Autorizar*.
 
+## Evitar que Supabase pause el proyecto (plan gratuito)
+
+Supabase pausa los proyectos gratuitos con poca actividad en la base durante una semana.
+Un cron de Vercel (`crons` en `vercel.json`) llama a `/api/keepalive` todos los dias a las
+13:17 UTC (10:17 en Chile en horario de verano) y hace una consulta minima a la base.
+
+- No requiere configuracion: usa las mismas variables de Supabase del resto de la app.
+- Opcional: define `CRON_SECRET` en Vercel para que solo el cron pueda llamar la ruta.
+- Para revisarlo: Vercel → proyecto → Settings → Cron Jobs (ahi se puede ejecutar a mano).
+
 ## Modelo de datos
 
 - **Negocio** (`organizations`): quien emite las cotizaciones (un independiente o una pyme).
