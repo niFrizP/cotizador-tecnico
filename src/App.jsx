@@ -30,6 +30,7 @@ import LoginView from "./components/views/LoginView";
 import AdminView from "./components/views/AdminView";
 import ResetPasswordView from "./components/views/ResetPasswordView";
 import OnboardingView from "./components/views/OnboardingView";
+import AppShell from "./components/layout/AppShell";
 
 const withQuoteSummary = (quote) => ({
   ...quote,
@@ -501,7 +502,7 @@ export default function App() {
         position: "fixed",
         zIndex: 10001,
         ...(isCompact
-          ? { left: 12, right: 12, bottom: 16, textAlign: "center" }
+          ? { left: 12, right: 12, bottom: "calc(var(--bottom-nav-h) + 16px + env(safe-area-inset-bottom))", textAlign: "center" }
           : { right: 16, bottom: 16, maxWidth: 420 }),
         background: toast.t === "ok" ? "#000" : toast.t === "err" ? "#dc2626" : "#555",
         color: "#fff",
@@ -604,12 +605,24 @@ export default function App() {
     );
   }
 
-  const headerBtnStyle = isCompact ? { flex: "1 1 0", padding: "8px 10px" } : undefined;
-
   return (
-    <div style={{ minHeight: "100vh", background: "#e8e8e8", fontFamily: F, position: "relative" }}>
+    <AppShell
+      view={view}
+      onNavigate={goTo}
+      onNew={newQ}
+      onRefresh={() => { if (confirmDiscard()) refreshApp(); }}
+      onLogout={handleLogout}
+      onSwitchOrg={switchOrg}
+      org={org}
+      orgs={orgs}
+      issuer={issuer}
+      profile={profile}
+      isAdmin={profile.role === "admin"}
+      isCompact={isCompact}
+      hideBottomNav={view === "editor"}
+    >
       {showLoadingOverlay && (
-        <div style={{ position: "fixed", ...(isCompact ? { left: 12, right: 12, bottom: 16 } : { right: 18, bottom: 18 }), zIndex: 10000, pointerEvents: "none" }} role="status">
+        <div style={{ position: "fixed", ...(isCompact ? { left: 12, right: 12, bottom: "calc(var(--bottom-nav-h) + 16px + env(safe-area-inset-bottom))" } : { right: 18, bottom: 18 }), zIndex: 10000, pointerEvents: "none" }} role="status">
           <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", borderRadius: 14, background: "rgba(0,0,0,.88)", color: "#fff", boxShadow: "0 12px 30px rgba(0,0,0,.25)", border: "1px solid rgba(255,255,255,.12)" }}>
             <div style={{ width: 22, height: 22, borderRadius: "50%", border: "2.5px solid rgba(255,255,255,.28)", borderTopColor: "#fff", animation: "spin .75s linear infinite" }} />
             <div style={{ lineHeight: 1.15 }}>
@@ -620,98 +633,35 @@ export default function App() {
         </div>
       )}
 
-      {saving && <div style={{ position: "fixed", top: 0, left: 0, right: 0, height: 3, background: "#000", animation: "progress 1.2s ease infinite", zIndex: 9999 }} />}
-
-      {/* Barra superior: va en el flujo normal de la página (antes era fija y
-          tapaba hasta 94 px de contenido en móvil). En escritorio queda pegada
-          arriba al hacer scroll; en móvil se desplaza con el contenido. */}
-      <header
-        style={{
-          position: isCompact ? "relative" : "sticky",
-          top: 0,
-          zIndex: 9998,
-          padding: isCompact ? "10px 12px 0" : "14px 20px 0",
-          display: "flex",
-          justifyContent: "center",
-        }}
-      >
-        <div
-          style={{
-            width: "min(940px, 100%)",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: isCompact ? 10 : 12,
-            flexWrap: "wrap",
-            padding: isCompact ? "10px 12px" : "10px 14px",
-            borderRadius: 14,
-            background: "rgba(255,255,255,.94)",
-            border: "1px solid rgba(0,0,0,.08)",
-            boxShadow: "0 12px 32px rgba(0,0,0,.08)",
-            backdropFilter: "blur(14px)",
-          }}
-        >
-          <div style={{ minWidth: 0, flex: isCompact ? "1 1 100%" : "0 1 auto" }}>
-            {orgs.length > 1 ? (
-              <select
-                aria-label="Negocio activo"
-                value={orgId ?? ""}
-                onChange={(e) => switchOrg(e.target.value)}
-                style={{ fontSize: 11, color: C.gray, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".6px", border: "none", background: "transparent", padding: 0, maxWidth: "100%", minHeight: 0 }}
-              >
-                {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-              </select>
-            ) : (
-              <div style={{ fontSize: 11, color: C.gray, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".8px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {org?.name}{profile.role === "admin" ? " · Admin" : ""}
-              </div>
-            )}
-            <div style={{ fontSize: 14, color: C.black, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {profile.fullName || profile.email}
-              {isCompact && profile.fullName && <span style={{ fontSize: 12, color: C.gray, fontWeight: 400 }}> · {profile.email}</span>}
-            </div>
-            {!isCompact && <div style={{ fontSize: 12, color: C.gray }}>{profile.email}</div>}
-          </div>
-          <nav aria-label="Cuenta" style={{ display: "flex", gap: 8, flexWrap: isCompact ? "nowrap" : "wrap", width: isCompact ? "100%" : "auto" }}>
-            {profile.role === "admin" && (
-              <Btn onClick={() => goTo(view === "admin" ? "list" : "admin")} style={headerBtnStyle}>
-                {view === "admin" ? "Volver" : "Usuarios"}
-              </Btn>
-            )}
-            <Btn onClick={() => { if (confirmDiscard()) refreshApp(); }} style={headerBtnStyle}>Recargar</Btn>
-            <Btn onClick={handleLogout} style={headerBtnStyle}>{isCompact ? "Salir" : "Cerrar sesión"}</Btn>
-          </nav>
-        </div>
-      </header>
+      {saving && <div style={{ position: "fixed", top: 0, left: 0, right: 0, height: 3, background: isCompact ? "#fff" : "#000", animation: "progress 1.2s ease infinite", zIndex: 9999 }} />}
 
       {authError && (
-        <div role="alert" style={{ maxWidth: 940, margin: "12px auto 0", padding: "0 12px" }}>
+        <div role="alert" style={{ maxWidth: 940, margin: "0 auto 16px" }}>
           <div style={{ background: "#fef2f2", color: "#b91c1c", border: "1px solid #fecaca", padding: "10px 14px", borderRadius: 10, fontSize: 13, fontWeight: 500 }}>
             {authError}
           </div>
         </div>
       )}
 
-      <main>
+      <div key={view} className="page-in">
         {view === "admin" && profile.role === "admin" && (
           <AdminView
             profiles={profiles}
             currentUserId={profile.id}
-            onBack={() => setView("list")}
             onCreateUser={handleCreateUser}
             onUpdateUser={handleUpdateUser}
             onResendVerification={handleResendVerification}
             responsive={responsive}
           />
         )}
-        {view === "list" && <ListView quotePrefix={quotePrefix} quotes={quotes} onNew={newQ} onEdit={editQ} onPreview={prevQ} onDelete={delQ} onDup={dupQ} onSettings={() => setView("settings")} onClients={() => setView("clients")} totals={totals} responsive={responsive} />}
+        {view === "list" && <ListView quotePrefix={quotePrefix} quotes={quotes} onNew={newQ} onEdit={editQ} onPreview={prevQ} onDelete={delQ} onDup={dupQ} totals={totals} responsive={responsive} />}
         {view === "editor" && <EditorView quote={cur} onSave={saveQ} onCancel={() => goTo("list")} onPreview={q => { setCur(q); setView("preview") }} onDraftChange={(next) => { setCur(next); setDraftDirty(true); }} totals={totals} clients={clients} issuer={issuerWithPrefix} responsive={responsive} />}
         {view === "preview" && <PreviewView quote={cur} onBack={() => setView("editor")} onList={() => goTo("list")} totals={totals} issuer={issuerWithPrefix} onExport={exportPdf} responsive={responsive} />}
-        {view === "settings" && <SettingsView key={orgId} org={org} issuer={issuer} onSave={saveIssuerData} onBack={() => setView("list")} responsive={responsive} />}
-        {view === "clients" && <ClientsView key={`${profile.id}-${orgId}`} userId={`${profile.id}-${orgId}`} clients={clients} onSave={saveClientData} onDelete={delClient} onBack={() => setView("list")} responsive={responsive} />}
-      </main>
+        {view === "settings" && <SettingsView key={orgId} org={org} issuer={issuer} onSave={saveIssuerData} responsive={responsive} />}
+        {view === "clients" && <ClientsView key={`${profile.id}-${orgId}`} userId={`${profile.id}-${orgId}`} clients={clients} onSave={saveClientData} onDelete={delClient} responsive={responsive} />}
+      </div>
 
       {toastEl}
-    </div>
+    </AppShell>
   );
 }
