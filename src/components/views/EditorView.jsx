@@ -60,7 +60,7 @@ export default function EditorView({ quote: init, onSave, onCancel, onPreview, o
   const issuerGridColumns = isCompact ? "1fr" : isNarrow ? "1fr 1fr" : "1fr 1fr 1fr";
 
   return (
-    <div style={{ maxWidth: 940, margin: "0 auto", padding: isCompact ? "20px 14px 110px" : "32px 20px" }} className="fd">
+    <div style={{ maxWidth: 940 }} className="page">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: isCompact ? "stretch" : "center", flexDirection: isCompact ? "column" : "row", gap: isCompact ? 14 : 0, marginBottom: 22 }}>
         <div>
           <button type="button" onClick={onCancel} style={{ background: "none", border: "none", color: C.gray, fontSize: 13, padding: "6px 0", fontWeight: 500 }}>← Volver</button>
@@ -70,7 +70,8 @@ export default function EditorView({ quote: init, onSave, onCancel, onPreview, o
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", width: isCompact ? "100%" : "auto" }}>
           <Btn g onClick={() => onPreview(q)} style={{ flex: isCompact ? "1 1 100%" : "0 0 auto" }}>👁 Previsualizar</Btn>
-          <Btn s onClick={go} style={{ flex: isCompact ? "1 1 100%" : "0 0 auto" }}>Guardar</Btn>
+          {/* En el teléfono "Guardar" está en la barra fija de abajo, junto al total. */}
+          {!isCompact && <Btn s onClick={go}>Guardar</Btn>}
         </div>
       </div>
 
