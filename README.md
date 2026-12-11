@@ -71,12 +71,46 @@ src/
     format.js                fechas (hora local), montos, escapeHtml, safeUrl
     pdfDoc.js                plantilla del PDF (pdfmake, sin DOM: sirve tambien en Node)
     pdf.js                   genera el PDF en el navegador y lo descarga / comparte
-  assets/fonts/              fuente Barlow para el PDF (licencia OFL)
     quoteFactory.js          cotizacion / item vacios
     drafts.js                borradores locales por usuario
     image.js                 reduce el logo antes de guardarlo
+  assets/fonts/              fuente Barlow para el PDF (licencia OFL)
+  components/views/OAuthConsentView.jsx  autorizar a Claude / ChatGPT (/oauth/consent)
+  lib/quoteMappers.js        conversion filas <-> objetos (compartido con el servidor MCP)
+api/                         funciones de Vercel: /api/mcp y metadatos OAuth
+server/mcp/                  servidor MCP: autenticacion, datos, herramientas y PDF
 supabase/migrations/         SQL a ejecutar en Supabase
 ```
+
+## Servidor MCP (Claude, ChatGPT y otros)
+
+La app expone un servidor MCP en `https://<tu-dominio>/api/mcp` para crear y consultar
+cotizaciones desde asistentes de IA. Cada persona se conecta con su propia cuenta
+(OAuth 2.1 de Supabase Auth) y las politicas RLS por negocio siguen aplicando.
+
+Herramientas: `listar_negocios`, `buscar_clientes`, `listar_cotizaciones`, `ver_cotizacion`,
+`crear_cotizacion`, `cambiar_estado` y `obtener_pdf`. `crear_cotizacion` exige estado, fecha de
+emision y validez, y su descripcion le pide al modelo confirmarlos con el usuario antes de crearla.
+No hay herramientas para borrar.
+
+### Configuracion (una vez)
+
+1. **Supabase → Authentication → OAuth Server**: activar el servidor OAuth 2.1, activar el
+   registro dinamico de clientes (*Dynamic OAuth Apps*) y poner como *Authorization Path*
+   `/oauth/consent`. El *Site URL* debe ser el dominio de la app.
+2. **Supabase → Authentication → URL Configuration**: agregar `https://<tu-dominio>/oauth/consent`
+   a las *Redirect URLs* (lo usa el enlace magico desde la pantalla de autorizacion).
+3. **Vercel**: el servidor reutiliza `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`
+   (o `SUPABASE_URL` / `SUPABASE_ANON_KEY` si prefieres separarlas). Opcional: `MCP_PUBLIC_URL`
+   si el dominio publico no es el que llega en la peticion.
+
+### Conectar
+
+- **Claude**: agregar un conector personalizado con la URL `https://<tu-dominio>/api/mcp`.
+- **ChatGPT**: con el modo desarrollador activo, crear un conector con la misma URL y
+  autenticacion OAuth.
+
+En ambos casos se abre `/oauth/consent`: inicias sesion en el cotizador y pulsas *Autorizar*.
 
 ## Modelo de datos
 
