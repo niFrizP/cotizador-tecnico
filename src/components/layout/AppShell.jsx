@@ -11,7 +11,6 @@ import {
   ChevronDown,
   FileText,
   LogOut,
-  MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
@@ -28,16 +27,18 @@ const SIDEBAR_KEY = "cotizador-tecnico.sidebar-collapsed";
 // La sección activa en la navegación (editor y vista previa son parte de Cotizaciones).
 const sectionOf = (view) => (view === "editor" || view === "preview" ? "list" : view);
 
+const initialsOf = (name) =>
+  (name || "")
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase() || "N!";
+
 function BrandLogo({ issuer, name }) {
   const logo = safeImageSrc(issuer?.logoDataUrl);
-  const initials =
-    (name || "")
-      .split(" ")
-      .filter(Boolean)
-      .map((w) => w[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase() || "N!";
+  const initials = initialsOf(name);
   return <span className="brand-logo" aria-hidden="true">{logo ? <img src={logo} alt="" /> : initials}</span>;
 }
 
@@ -118,32 +119,29 @@ export default function AppShell({
         <main className="app-main">{children}</main>
 
         {!hideBottomNav && (
-          <nav className="bottom-nav safe-bottom" aria-label="Navegación principal">
-            <button type="button" className="bottom-item" aria-current={active === "list" ? "page" : undefined} onClick={() => go("list")}>
-              <span className="bottom-item-icon"><FileText size={20} aria-hidden="true" /></span>
-              Cotizaciones
+          <nav className="bottom-nav" aria-label="Navegación principal">
+            <button type="button" className="bottom-item" aria-current={active === "list" ? "page" : undefined} onClick={() => go("list")} aria-label="Cotizaciones" title="Cotizaciones">
+              <FileText size={24} strokeWidth={active === "list" ? 2.4 : 2} aria-hidden="true" />
             </button>
-            <button type="button" className="bottom-item" aria-current={active === "clients" ? "page" : undefined} onClick={() => go("clients")}>
-              <span className="bottom-item-icon"><Users size={20} aria-hidden="true" /></span>
-              Clientes
+            <button type="button" className="bottom-item" aria-current={active === "clients" ? "page" : undefined} onClick={() => go("clients")} aria-label="Clientes" title="Clientes">
+              <Users size={24} strokeWidth={active === "clients" ? 2.4 : 2} aria-hidden="true" />
             </button>
-            <button type="button" className="bottom-item bottom-item--primary" onClick={onNew}>
-              <span className="bottom-item-icon"><Plus size={24} aria-hidden="true" /></span>
-              Nueva
+            <button type="button" className="bottom-item bottom-item--primary" onClick={onNew} aria-label="Nueva cotización" title="Nueva cotización">
+              <span className="bottom-item-plus"><Plus size={22} strokeWidth={2.6} aria-hidden="true" /></span>
             </button>
-            <button type="button" className="bottom-item" aria-current={active === "settings" ? "page" : undefined} onClick={() => go("settings")}>
-              <span className="bottom-item-icon"><Settings size={20} aria-hidden="true" /></span>
-              Ajustes
+            <button type="button" className="bottom-item" aria-current={active === "settings" ? "page" : undefined} onClick={() => go("settings")} aria-label="Ajustes" title="Ajustes">
+              <Settings size={24} strokeWidth={active === "settings" ? 2.4 : 2} aria-hidden="true" />
             </button>
             <button
               type="button"
-              className="bottom-item"
-              aria-expanded={moreOpen || moreActive ? "true" : "false"}
+              className={"bottom-item" + (moreActive ? " bottom-item--more-active" : "")}
+              aria-expanded={moreOpen ? "true" : "false"}
               aria-haspopup="dialog"
+              aria-label="Más opciones de la cuenta"
+              title="Más"
               onClick={() => setMoreOpen((v) => !v)}
             >
-              <span className="bottom-item-icon"><MoreHorizontal size={20} aria-hidden="true" /></span>
-              Más
+              <span className="bottom-avatar" aria-hidden="true">{initialsOf(userName)}</span>
             </button>
           </nav>
         )}
