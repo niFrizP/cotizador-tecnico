@@ -11,6 +11,7 @@ import {
   ChevronDown,
   FileText,
   LogOut,
+  Menu,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
@@ -111,8 +112,15 @@ export default function AppShell({
               <div className="topbar-sub">{userName}</div>
             </div>
           </div>
-          <button type="button" className="topbar-btn" onClick={onRefresh} aria-label="Recargar" title="Recargar">
-            <RefreshCw size={20} aria-hidden="true" />
+          <button
+            type="button"
+            className="topbar-btn"
+            onClick={() => setMoreOpen(true)}
+            aria-label={`Cuenta de ${userName}`}
+            aria-haspopup="dialog"
+            title={userName}
+          >
+            <span className="topbar-avatar" aria-hidden="true">{initialsOf(userName)}</span>
           </button>
         </header>
 
@@ -134,14 +142,15 @@ export default function AppShell({
             </button>
             <button
               type="button"
-              className={"bottom-item" + (moreActive ? " bottom-item--more-active" : "")}
+              className="bottom-item"
+              aria-current={moreActive ? "page" : undefined}
               aria-expanded={moreOpen ? "true" : "false"}
               aria-haspopup="dialog"
-              aria-label="Más opciones de la cuenta"
-              title="Más"
+              aria-label="Menú"
+              title="Menú"
               onClick={() => setMoreOpen((v) => !v)}
             >
-              <span className="bottom-avatar" aria-hidden="true">{initialsOf(userName)}</span>
+              <Menu size={24} strokeWidth={moreOpen || moreActive ? 2.4 : 2} aria-hidden="true" />
             </button>
           </nav>
         )}
