@@ -14,11 +14,11 @@ export default function PreviewView({ quote: q, onBack, onList, totals, issuer: 
   const { isCompact } = responsive;
 
   return (
-    <div style={{ minHeight: "100vh", background: "#c8c8c8", padding: isCompact ? "20px 12px 90px" : "28px 16px", fontFamily: F }}>
+    <div className="page" style={{ fontFamily: F }}>
       <div style={{ maxWidth: 680, margin: "0 auto 18px", display: "flex", justifyContent: "space-between", alignItems: isCompact ? "stretch" : "center", flexDirection: isCompact ? "column" : "row", gap: isCompact ? 10 : 0 }}>
         <div style={{ display: "flex", gap: 8, width: isCompact ? "100%" : "auto", flexWrap: "wrap" }}>
-          <Btn g onClick={onBack} style={{ flex: isCompact ? "1 1 100%" : "0 0 auto" }}>← Editar</Btn>
-          <Btn g onClick={onList} style={{ flex: isCompact ? "1 1 100%" : "0 0 auto" }}>Ir a la lista</Btn>
+          <Btn g onClick={onBack} style={{ flex: isCompact ? "1 1 0" : "0 0 auto" }}>← Editar</Btn>
+          <Btn g onClick={onList} style={{ flex: isCompact ? "1 1 0" : "0 0 auto" }}>Ir a la lista</Btn>
         </div>
         <Btn s onClick={() => onExport(q, iss)} style={{ width: isCompact ? "100%" : "auto" }}>⬇ Exportar PDF</Btn>
       </div>

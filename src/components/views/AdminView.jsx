@@ -47,7 +47,7 @@ function StatusBadge({ active }) {
     );
 }
 
-export default function AdminView({ profiles, currentUserId, onBack, onCreateUser, onUpdateUser, onResendVerification, responsive = { isCompact: false } }) {
+export default function AdminView({ profiles, currentUserId, onCreateUser, onUpdateUser, onResendVerification, responsive = { isCompact: false } }) {
     const DRAFT_KEY = draftKey("admin-draft", currentUserId);
     const { isCompact } = responsive;
     // El borrador NUNCA incluye la contraseña: antes quedaba en texto plano en localStorage.
@@ -124,18 +124,11 @@ export default function AdminView({ profiles, currentUserId, onBack, onCreateUse
     };
 
     return (
-        <div style={{ maxWidth: 1120, margin: "0 auto", padding: isCompact ? "20px 14px 90px" : "36px 20px 90px" }} className="fd">
-            <button
-                onClick={onBack}
-                style={{ background: "none", border: "none", color: C.gray, fontSize: 13, marginBottom: 16, cursor: "pointer", fontWeight: 500, padding: 0 }}
-            >
-                ← Volver
-            </button>
-
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap", marginBottom: 24 }}>
+        <div style={{ maxWidth: 1120 }} className="page">
+            <div className="page-head">
                 <div>
-                    <h1 style={{ fontSize: 26, fontWeight: 700, color: C.black, letterSpacing: "-.6px" }}>Panel de usuarios</h1>
-                    <p style={{ color: C.gray, fontSize: 13, marginTop: 4 }}>
+                    <h1 className="page-title">Panel de usuarios</h1>
+                    <p className="page-sub">
                         {profiles.length} usuario{profiles.length !== 1 ? "s" : ""} con acceso configurado.
                     </p>
                 </div>
