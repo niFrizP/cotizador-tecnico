@@ -42,9 +42,51 @@ const initialsOf = (name) =>
     .slice(0, 2)
     .toUpperCase() || "N!";
 
+/** Ancho y alto de un PNG o JPEG en data URL (sin decodificar la imagen). */
+function imageSize(dataUrl) {
+  try {
+    const bin = atob(dataUrl.slice(dataUrl.indexOf(",") + 1, dataUrl.indexOf(",") + 1 + 200_000));
+    const at = (i) => bin.charCodeAt(i);
+    if (bin.startsWith("\x89PNG")) {
+      return { w: ((at(16) << 24) | (at(17) << 16) | (at(18) << 8) | at(19)) >>> 0, h: ((at(20) << 24) | (at(21) << 16) | (at(22) << 8) | at(23)) >>> 0 };
+    }
+    let i = 2; // JPEG: buscar el marcador SOF
+    while (i < bin.length - 9) {
+      if (at(i) !== 0xff) { i++; continue; }
+      const marker = at(i + 1);
+      const len = (at(i + 2) << 8) | at(i + 3);
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+        return { h: (at(i + 5) << 8) | at(i + 6), w: (at(i + 7) << 8) | at(i + 8) };
+      }
+      i += 2 + len;
+    }
+  } catch { /* formato no reconocido */ }
+  return null;
+}
+
+const escAttr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+/** Logo recortado en círculo (como object-fit: cover) usando un SVG con clipPath. */
+function circularLogo(dataUrl) {
+  const size = imageSize(dataUrl);
+  if (!size?.w || !size?.h) return { image: dataUrl, width: LOGO, height: LOGO };
+  const scale = Math.max(100 / size.w, 100 / size.h);
+  const w = size.w * scale;
+  const h = size.h * scale;
+  return {
+    svg:
+      `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${LOGO}" height="${LOGO}" viewBox="0 0 100 100">` +
+      `<defs><clipPath id="logo"><circle cx="50" cy="50" r="50"/></clipPath></defs>` +
+      `<g clip-path="url(#logo)"><image xlink:href="${escAttr(dataUrl)}" x="${(100 - w) / 2}" y="${(100 - h) / 2}" width="${w}" height="${h}"/></g>` +
+      `</svg>`,
+    width: LOGO,
+    height: LOGO,
+  };
+}
+
 function logoBlock(iss, logo) {
-  if (logo) return { image: logo, width: LOGO, height: LOGO };
-  // Círculo negro con iniciales (la imagen ya viene recortada en círculo si existe).
+  if (logo) return circularLogo(logo);
+  // Sin logo: círculo negro con las iniciales.
   return {
     width: LOGO,
     stack: [
@@ -102,7 +144,7 @@ const sectionTitle = (text, extra = {}) => ({
  * @param {object} q    cotización (mismo formato que usa la app)
  * @param {object} iss  datos del emisor, con quotePrefix
  * @param {object} [opts]
- * @param {string} [opts.logo] imagen PNG/JPEG como data URL, ya recortada en círculo
+ * @param {string} [opts.logo] imagen PNG/JPEG como data URL (se recorta en círculo)
  * @returns {object} docDefinition de pdfmake
  */
 export function buildQuoteDocDefinition(q, iss = {}, opts = {}) {
