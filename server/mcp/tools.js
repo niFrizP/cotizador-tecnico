@@ -14,7 +14,6 @@ import {
   searchClients,
   updateQuoteStatus,
 } from "./data.js";
-import { renderQuotePdf } from "./pdf.js";
 
 const STATUS = ["draft", "sent", "accepted", "rejected"];
 const STATUS_HELP = "draft = Borrador, sent = Enviada, accepted = Aceptada, rejected = Rechazada";
@@ -323,6 +322,8 @@ export function registerTools(server, { supabase: sb, userId, appUrl }) {
       // Como en la app: datos del emisor guardados en la cotización sobre los actuales.
       const current = await fetchIssuer(sb, org.id);
       const issuer = { ...current, ...q.issuer, quotePrefix: org.quotePrefix };
+      // pdfmake se carga solo aquí: si fallara, el resto de las herramientas sigue funcionando.
+      const { renderQuotePdf } = await import("./pdf.js");
       const { buffer, filename } = await renderQuotePdf(q, issuer);
       return {
         content: [
