@@ -342,8 +342,14 @@ export default function App() {
   };
 
   const exportPdf = async (q, iss) => {
-    const ok = await generatePDF(q, { ...iss, quotePrefix });
-    if (!ok) notify("El navegador bloqueó la ventana del PDF. Permite ventanas emergentes para este sitio.", "info");
+    try {
+      notify("Generando PDF…", "info");
+      const result = await generatePDF(q, { ...iss, quotePrefix }, { share: true });
+      if (result === "downloaded") notify("PDF descargado ✓");
+    } catch (err) {
+      console.error("Error al generar PDF", err);
+      notify("No se pudo generar el PDF.", "err");
+    }
   };
 
   const saveQ = async (q) => {
@@ -375,10 +381,8 @@ export default function App() {
       setView("list");
 
       try {
-        const pdfOk = await generatePDF({ ...q, number: saved.number }, iss);
-        if (!pdfOk) {
-          notify("Cotización guardada. El navegador bloqueó el PDF.", "info");
-        }
+        await generatePDF({ ...q, number: saved.number }, iss);
+        notify("Cotización guardada ✓ PDF descargado");
       } catch (err) {
         console.error("Error al generar PDF", err);
         notify("Cotización guardada. No se pudo generar el PDF.", "info");
