@@ -26,7 +26,7 @@ export default function PreviewView({ quote: q, onBack, onList, totals, issuer: 
       <div id="QUOTE_DOC" style={{ maxWidth: 680, margin: "0 auto", background: "#fff", boxShadow: "0 6px 40px rgba(0,0,0,.22)", fontFamily: F, fontSize: 10, overflow: "hidden" }}>
         <div style={{ background: C.bgTop, padding: isCompact ? "20px 18px" : "24px 36px 22px", display: "flex", justifyContent: "space-between", alignItems: isCompact ? "stretch" : "flex-start", flexDirection: isCompact ? "column" : "row", gap: 16 }}>
           <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-            <div style={{ width: 52, height: 52, borderRadius: "50%", background: "#000", flexShrink: 0, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: 52, height: 52, borderRadius: "50%", background: logo ? "#fff" : "#000", border: logo ? "1px solid #ddd" : "none", boxSizing: "border-box", flexShrink: 0, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
               {logo ? <img src={logo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <span style={{ color: "#fff", fontSize: 16, fontWeight: 700, letterSpacing: "-1px" }}>{initials}</span>}
             </div>
             <div style={{ lineHeight: 1.6 }}>

@@ -66,7 +66,8 @@ async function circularLogo(src, size = 160) {
     ctx.beginPath();
     ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
     ctx.closePath();
-    ctx.fillStyle = "#000";
+    // Fondo blanco: un PNG transparente con el dibujo en negro desaparecía sobre negro.
+    ctx.fillStyle = "#fff";
     ctx.fill();
     ctx.clip();
     // object-fit: cover

@@ -62,7 +62,7 @@ export default function SettingsView({ org, issuer: init, onSave, responsive }) 
 
         <Sec t="Logotipo" style={{ marginBottom: 16 }}>
           <div style={{ display: "flex", alignItems: isCompact ? "flex-start" : "center", flexDirection: isCompact ? "column" : "row", gap: 18 }}>
-            <div style={{ width: 68, height: 68, borderRadius: "50%", background: "#000", flexShrink: 0, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: 68, height: 68, borderRadius: "50%", background: f.logoDataUrl ? "#fff" : "#000", border: f.logoDataUrl ? "1px solid #ddd" : "none", boxSizing: "border-box", flexShrink: 0, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
               {f.logoDataUrl ? <img src={f.logoDataUrl} alt="Logotipo actual" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <span style={{ color: "#fff", fontSize: 20, fontWeight: 700 }}>{(f.name || biz.name || "N").charAt(0)}</span>}
             </div>
             <div>

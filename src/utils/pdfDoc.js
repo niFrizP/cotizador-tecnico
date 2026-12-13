@@ -70,6 +70,7 @@ const escAttr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").
 function circularLogo(dataUrl) {
   const size = imageSize(dataUrl);
   if (!size?.w || !size?.h) return { image: dataUrl, width: LOGO, height: LOGO };
+  // Logos transparentes: el fondo blanco y el borde se dibujan dentro del SVG.
   const scale = Math.max(100 / size.w, 100 / size.h);
   const w = size.w * scale;
   const h = size.h * scale;
@@ -77,7 +78,9 @@ function circularLogo(dataUrl) {
     svg:
       `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${LOGO}" height="${LOGO}" viewBox="0 0 100 100">` +
       `<defs><clipPath id="logo"><circle cx="50" cy="50" r="50"/></clipPath></defs>` +
+      `<circle cx="50" cy="50" r="50" fill="#ffffff"/>` +
       `<g clip-path="url(#logo)"><image xlink:href="${escAttr(dataUrl)}" x="${(100 - w) / 2}" y="${(100 - h) / 2}" width="${w}" height="${h}"/></g>` +
+      `<circle cx="50" cy="50" r="49.2" fill="none" stroke="#dddddd" stroke-width="1.6"/>` +
       `</svg>`,
     width: LOGO,
     height: LOGO,
