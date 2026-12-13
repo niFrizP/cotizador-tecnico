@@ -6,7 +6,7 @@ import { safeUrl } from "../../utils/format";
 
 const EMPTY = { name: "", contact: "", rut: "", website: "", client_phone: "" };
 
-export default function ClientsView({ clients, userId, onSave, onDelete, onBack, responsive = { isCompact: false } }) {
+export default function ClientsView({ clients, userId, onSave, onDelete, responsive = { isCompact: false } }) {
     const DRAFT_KEY = draftKey("clients-draft", userId);
     // El borrador se lee una sola vez al montar (inicialización perezosa).
     const [initialDraft] = useState(() => readDraft(DRAFT_KEY));
@@ -74,18 +74,12 @@ export default function ClientsView({ clients, userId, onSave, onDelete, onBack,
     const { isCompact } = responsive;
 
     return (
-        <div style={{ maxWidth: 820, margin: "0 auto", padding: isCompact ? "24px 14px 90px" : "36px 20px" }} className="fd">
+        <div style={{ maxWidth: 820 }} className="page">
             {/* Cabecera */}
-            <button
-                onClick={onBack}
-                style={{ background: "none", border: "none", color: C.gray, fontSize: 13, marginBottom: 16, cursor: "pointer", fontWeight: 500, padding: 0 }}
-            >
-                ← Volver
-            </button>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: isCompact ? "stretch" : "flex-end", flexDirection: isCompact ? "column" : "row", gap: isCompact ? 10 : 0, marginBottom: 28 }}>
+            <div className="page-head">
                 <div>
-                    <h2 style={{ fontSize: 22, fontWeight: 700, color: C.black }}>Clientes</h2>
-                    <p style={{ color: C.gray, fontSize: 13, marginTop: 3 }}>
+                    <h1 className="page-title">Clientes</h1>
+                    <p className="page-sub">
                         {list.length} cliente{list.length !== 1 ? "s" : ""} registrado{list.length !== 1 ? "s" : ""}
                     </p>
                 </div>

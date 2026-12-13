@@ -7,7 +7,7 @@ import { logoFileToDataUrl } from "../../utils/image";
 
 const ROLE_NAMES = { owner: "Dueño", editor: "Editor", viewer: "Solo lectura" };
 
-export default function SettingsView({ org, issuer: init, onSave, onBack, responsive }) {
+export default function SettingsView({ org, issuer: init, onSave, responsive }) {
   const [f, setF] = useState(init);
   const [biz, setBiz] = useState({ name: org?.name ?? "", taxMode: org?.taxMode ?? "iva", quotePrefix: org?.quotePrefix ?? "" });
   const { isCompact } = responsive;
@@ -30,10 +30,13 @@ export default function SettingsView({ org, issuer: init, onSave, onBack, respon
   const canSave = isOwner && biz.name.trim().length > 0;
 
   return (
-    <div style={{ maxWidth: 760, margin: "0 auto", padding: isCompact ? "24px 14px 90px" : "36px 20px" }} className="fd">
-      <button type="button" onClick={onBack} style={{ background: "none", border: "none", color: C.gray, fontSize: 13, marginBottom: 16, cursor: "pointer", fontWeight: 500, padding: "6px 0" }}>← Volver</button>
-      <h2 style={{ fontSize: 22, fontWeight: 700, color: C.black, marginBottom: 6 }}>Ajustes</h2>
-      <p style={{ fontSize: 13, color: C.gray, marginBottom: 20 }}>Datos con los que tu negocio emite las cotizaciones.</p>
+    <div style={{ maxWidth: 760 }} className="page">
+      <div className="page-head">
+        <div>
+          <h1 className="page-title">Ajustes</h1>
+          <p className="page-sub">Datos con los que tu negocio emite las cotizaciones.</p>
+        </div>
+      </div>
 
       {!isOwner && (
         <div role="note" style={{ marginBottom: 16, padding: "10px 14px", borderRadius: 8, border: "1px solid #fde68a", background: "#fffbeb", color: "#92400e", fontSize: 13 }}>
