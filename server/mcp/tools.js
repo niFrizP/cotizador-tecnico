@@ -48,7 +48,9 @@ function safe(fn) {
     } catch (err) {
       if (err instanceof UserFacingError) return errorResult(err.message);
       console.error("[mcp] error en herramienta", err);
-      return errorResult("Ocurrió un error inesperado en el servidor del cotizador.");
+      // El detalle técnico ayuda a diagnosticar; no incluye datos sensibles.
+      const detail = String(err?.message || err).split("\n")[0].slice(0, 300);
+      return errorResult(`Ocurrió un error inesperado en el servidor del cotizador: ${detail}`);
     }
   };
 }
