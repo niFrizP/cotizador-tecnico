@@ -11,9 +11,9 @@ export async function GET(request) {
     return Response.json({ ok: false, error: "No autorizado" }, { status: 401 });
   }
 
-  const { url, anonKey } = supabaseEnv();
   const started = Date.now();
   try {
+    const { url, anonKey } = supabaseEnv();
     // Consulta real a Postgres vía la API REST. Con la clave pública las
     // políticas RLS no devuelven filas, pero la consulta se ejecuta igual.
     const res = await fetch(`${url}/rest/v1/organizations?select=id&limit=1`, {
@@ -24,7 +24,7 @@ export async function GET(request) {
     if (!res.ok) console.error("[keepalive] Supabase respondió", res.status, await res.text().catch(() => ""));
     return Response.json(body, { status: res.ok ? 200 : 502, headers: { "Cache-Control": "no-store" } });
   } catch (err) {
-    console.error("[keepalive] no se pudo contactar a Supabase", err);
-    return Response.json({ ok: false, error: "Sin conexión con Supabase" }, { status: 502 });
+    console.error("[keepalive] error", err);
+    return Response.json({ ok: false, error: err?.message || "Sin conexión con Supabase" }, { status: 502 });
   }
 }

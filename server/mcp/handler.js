@@ -4,56 +4,17 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { authorizationServerUrl, bearerToken, verifyAccessToken } from "./auth.js";
+import { bearerToken, verifyAccessToken } from "./auth.js";
+import { MCP_PATH, RESOURCE_METADATA_PATH, SERVER_TITLE, publicOrigin, withCors } from "./http.js";
 import { registerTools } from "./tools.js";
 
-export const MCP_PATH = "/api/mcp";
-export const RESOURCE_METADATA_PATH = "/.well-known/oauth-protected-resource";
+export { protectedResourceMetadata } from "./http.js";
 
-const SERVER_INFO = { name: "cotizador-tecnico", title: "Cotizador Servicio Técnico", version: "1.0.0" };
+const SERVER_INFO = { name: "cotizador-tecnico", title: SERVER_TITLE, version: "1.0.0" };
 const INSTRUCTIONS =
   "Servidor del Cotizador Servicio Técnico. Permite buscar clientes, listar y ver cotizaciones, " +
   "crear cotizaciones nuevas, cambiar su estado y obtener su PDF. Responde al usuario en español. " +
   "Antes de crear una cotización, confirma siempre con el usuario el estado, la fecha de emisión y la validez.";
-
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Authorization, Content-Type, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID",
-  "Access-Control-Expose-Headers": "Mcp-Session-Id, WWW-Authenticate",
-};
-
-function withCors(response) {
-  const headers = new Headers(response.headers);
-  for (const [k, v] of Object.entries(CORS)) headers.set(k, v);
-  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
-}
-
-function publicOrigin(request) {
-  const configured = process.env.MCP_PUBLIC_URL?.trim();
-  if (configured) return configured.replace(/\/+$/, "");
-  const url = new URL(request.url);
-  const host = request.headers.get("x-forwarded-host") || url.host;
-  const proto = request.headers.get("x-forwarded-proto") || url.protocol.replace(":", "");
-  return `${proto}://${host}`;
-}
-
-/** RFC 9728: dónde está el servidor de autorización para este recurso. */
-export function protectedResourceMetadata(request) {
-  const origin = publicOrigin(request);
-  return withCors(
-    Response.json(
-      {
-        resource: `${origin}${MCP_PATH}`,
-        authorization_servers: [authorizationServerUrl()],
-        bearer_methods_supported: ["header"],
-        resource_name: SERVER_INFO.title,
-        resource_documentation: origin,
-      },
-      { headers: { "Cache-Control": "public, max-age=3600" } },
-    ),
-  );
-}
 
 function unauthorized(request, description = "Se requiere iniciar sesión") {
   const metadataUrl = `${publicOrigin(request)}${RESOURCE_METADATA_PATH}`;

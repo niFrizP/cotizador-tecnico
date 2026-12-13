@@ -1,11 +1,14 @@
 // Metadatos OAuth del recurso MCP (RFC 9728). vercel.json lo publica en
 // /.well-known/oauth-protected-resource y /.well-known/oauth-protected-resource/api/mcp
-import { protectedResourceMetadata } from "../server/mcp/handler.js";
+import { configError, protectedResourceMetadata } from "../server/mcp/http.js";
 
-export function GET(request) {
-  return protectedResourceMetadata(request);
+function handle(request) {
+  try {
+    return protectedResourceMetadata(request);
+  } catch (err) {
+    return configError(err);
+  }
 }
 
-export function OPTIONS(request) {
-  return protectedResourceMetadata(request);
-}
+export const GET = handle;
+export const OPTIONS = handle;
